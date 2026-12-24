@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#fdf6e3" id="theme-color-meta">
 <title>مشكاة المصابيح — مذاكرة</title>
 <style>
@@ -1276,6 +1277,13 @@
     from { opacity: 0; transform: translateX(70px); }
     to   { opacity: 1; transform: translateX(0); }
   }
+
+  /* [FIX Dec 24] Not animations. (1) Some phone browsers darken a light page on their own when the phone is in
+     dark mode, which turned the cream/white light theme olive and the green headings mint. This tells them the
+     page draws its own themes (the ☀️/🌙 toggle still switches dark mode as before). (2) The English intro line
+     sat in a right-to-left page, so its full stop jumped to the start of the last line. */
+  :root { color-scheme: only light; }
+  .welcome-lead { direction: ltr; }
 </style>
 </head>
 <body class="welcome-open">

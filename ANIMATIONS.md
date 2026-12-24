@@ -49,6 +49,13 @@ toggle knob 0.55 s, magnetic follow half as quick, game tab pill 0.36 / 0.62 s, 
 dark-mode wipe 1 s, ticks 0.7 s + 0.45 s, Slide View depth fades over a longer stretch of scrolling, Match fold 0.6 s.
 To make one faster again, search for its `[ANIM n]` tag and lower the time there.
 
+## Other fixes, not animations (Dec 24, 2026)
+
+Tagged `[FIX Dec 24]` at the end of the CSS block, plus one line in `<head>`.
+
+- **Light mode showing dark colours on iPhone**: some phone browsers darken a light page on their own when the phone is in dark mode. Neither the old page nor the animations told the browser the page has its own dark mode, so the light theme came out olive with mint headings. Added `<meta name="color-scheme" content="only light">` and `:root { color-scheme: only light; }`. The ☀️/🌙 toggle still switches dark mode exactly as before. To undo, delete those two lines.
+- **Full stop at the start of the intro's last line**: the English intro on the how-to-use page sat in a right-to-left page. Added `.welcome-lead { direction: ltr; }`.
+
 ## Not added (no place on the site where it fits)
 
 | App # | Animation | Why |
