@@ -54,6 +54,7 @@ To make one faster again, search for its `[ANIM n]` tag and lower the time there
 Tagged `[FIX Dec 24]` at the end of the CSS block, plus one line in `<head>`.
 
 - **Light mode showing dark colours on iPhone**: some phone browsers darken a light page on their own when the phone is in dark mode. Neither the old page nor the animations told the browser the page has its own dark mode, so the light theme came out olive with mint headings. Added `<meta name="color-scheme" content="only light">` and `:root { color-scheme: only light; }`. The ☀️/🌙 toggle still switches dark mode exactly as before. To undo, delete those two lines.
+- **Olive background with Slide View on**: Slide View's grey-olive surround also covered the how-to-use page, الْفِهْرِس, الْأَلْفَاظ and Missing Chapters. Added `body.slide-mode:is(.welcome-open, .toc-open, .alfaaz-open, .missing-open) { background: var(--page-bg); }` so those pages keep the normal page colour.
 - **Full stop at the start of the intro's last line**: the English intro on the how-to-use page sat in a right-to-left page. Added `.welcome-lead { direction: ltr; }`.
 
 ## Not added (no place on the site where it fits)

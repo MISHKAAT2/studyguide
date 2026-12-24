@@ -1284,6 +1284,9 @@
      sat in a right-to-left page, so its full stop jumped to the start of the last line. */
   :root { color-scheme: only light; }
   .welcome-lead { direction: ltr; }
+  /* (3) With Slide View switched on, the whole page used Slide View's grey-olive surround, even on the how-to-use
+     page, الْفِهْرِس, الْأَلْفَاظ and Missing Chapters. Those pages now keep the normal page colour (cream in light mode). */
+  body.slide-mode:is(.welcome-open, .toc-open, .alfaaz-open, .missing-open) { background: var(--page-bg); }
 </style>
 </head>
 <body class="welcome-open">
