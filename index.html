@@ -1178,6 +1178,104 @@
     transition: opacity 0.2s, background-color 0.5s ease, color 0.5s ease;
   }
   .welcome-start-btn:hover { opacity: 0.85; }
+  /* ==================== ANIMATIONS — carried over from the AL Hikmah App list ====================
+     Every rule below is scoped to an html.anim-* class that the ANIMATIONS script at the bottom of
+     this file adds. To switch one animation off, set its flag to false in MISHKAT_ANIMATIONS there.
+     Nothing here runs when the visitor's device asks for reduced motion. Log: ANIMATIONS.md */
+
+  /* [ANIM 1] Toggle squash (app list 1, #1) — the switch knob stretches as it slides, then lands round. */
+  html.anim-toggle-squash .switch .slider::before { transition: transform 0.55s cubic-bezier(.3, 1.3, .5, 1); }
+  html.anim-toggle-squash .switch .slider.anim-sq::before { animation: anim-knob-squash 0.55s cubic-bezier(.3, .7, .4, 1); }
+  @keyframes anim-knob-squash {
+    0%   { scale: 1 1; }
+    35%  { scale: 1.55 0.8; }
+    70%  { scale: 0.94 1.06; }
+    100% { scale: 1 1; }
+  }
+
+  /* [ANIM 3] Magnetic button (app list 1, #3) — mouse/trackpad only; the button leans toward the cursor.
+     Uses the separate `translate` property so the buttons' own hover scale still works. */
+  html.anim-magnetic .anim-magnet { will-change: translate; }
+
+  /* [ANIM 4] Tab pill glide (app list 1, #4) — the gold highlight glides between the game tabs, front edge first. */
+  html.anim-pill-glide .game-modes { position: relative; }
+  html.anim-pill-glide .game-mode-btn.active { background: var(--card-bg); }
+  html.anim-pill-glide .game-mode-btn .anim-gm-label { position: relative; z-index: 2; transition: color 0.25s ease; }
+  html.anim-pill-glide .game-mode-btn.active .anim-gm-label { color: var(--gold-btn-text); }
+  .anim-gm-pill {
+    position: absolute;
+    z-index: 1;
+    border-radius: 20px;
+    background: var(--gold);
+    pointer-events: none;
+  }
+
+  /* [ANIM 7] Origin-aware menu (app list 1, #7) — opened pages grow out of the button that opened them. (Motion is in JS.) */
+  html.anim-origin-menu .anim-origin-opening { will-change: transform, opacity; }
+
+  /* [ANIM 9] Velocity tilt (app list 1, #9) — the scrubber knob tilts with drag speed, then settles upright.
+     Uses the separate `rotate` property so the knob's own centering transform is untouched. */
+  html.anim-velocity-tilt .progress-knob { will-change: rotate; }
+
+  /* [ANIM 11] Dark-mode wipe (app list 2, #11) — the new theme spreads out from the ☀️/🌙 button. */
+  html.anim-dark-wipe::view-transition-old(root),
+  html.anim-dark-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  html.anim-theme-switching *, html.anim-theme-switching *::before, html.anim-theme-switching *::after { transition: none !important; }
+
+  /* [ANIM 18] Checkmark draw (app list 2, #18) — the circle closes, then the tick draws itself. */
+  .anim-check { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.25em; margin-inline-end: 8px; color: #2e9d55; }
+  .anim-check-big { display: block; width: 46px; height: 46px; margin: 0 auto 8px; }
+  .anim-check circle { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 63; stroke-dashoffset: 63; animation: anim-check-stroke 0.7s cubic-bezier(.65, 0, .45, 1) forwards; }
+  .anim-check path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: anim-check-stroke 0.45s cubic-bezier(.65, 0, .45, 1) 0.6s forwards; }
+  @keyframes anim-check-stroke { to { stroke-dashoffset: 0; } }
+
+  /* [ANIM 19] Carousel depth (app list 2, #19) — in Slide View, pages at the screen edges shrink and fade (no blur: blur made phones lag),
+     the one in view stays sharp. Pure CSS (scroll-driven); browsers without support scroll as before. */
+  @supports (animation-timeline: view()) {
+    html.anim-carousel-depth body.slide-mode .hadith-entry {
+      animation: anim-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes anim-depth {
+      0%   { scale: 0.93; opacity: 0.5; }
+      24%  { scale: 1;    opacity: 1;   }
+      76%  { scale: 1;    opacity: 1;   }
+      100% { scale: 0.93; opacity: 0.5; }
+    }
+  }
+
+  /* [ANIM 20] Delete collapse (app list 2, #20) — matched Match cards fold away. Their grid spot is kept
+     on purpose so the remaining cards don't move while you're playing. */
+  html.anim-fold-away .match-card.matched {
+    animation: anim-fold 0.6s cubic-bezier(.55, 0, .7, .3) forwards;
+    transform-origin: 50% 0%;
+  }
+  @keyframes anim-fold {
+    0%   { transform: perspective(500px) rotateX(0deg) scale(1); opacity: 1; }
+    100% { transform: perspective(500px) rotateX(-85deg) scale(0.9); opacity: 0; }
+  }
+
+  /* [ANIM new] Instructions slide in (Ahmed's request, Dec 23) — on the how-to-use page, the intro, each instruction
+     card and the Begin Reading button slide in slowly from the right, one after another. Pure CSS so it plays from
+     the very first paint; the JS flag `instructionsSlide` switches it off by adding html.anim-no-instructions-slide. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view :is(.welcome-lead, .welcome-feature, .welcome-start-wrap) {
+      animation: anim-slide-from-right 1.1s cubic-bezier(.2, .7, .2, 1) both;
+    }
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view .welcome-lead { animation-delay: 0.15s; }
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view .welcome-feature:nth-child(1) { animation-delay: 0.35s; }
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view .welcome-feature:nth-child(2) { animation-delay: 0.5s; }
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view .welcome-feature:nth-child(3) { animation-delay: 0.65s; }
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view .welcome-feature:nth-child(4) { animation-delay: 0.8s; }
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view .welcome-feature:nth-child(5) { animation-delay: 0.95s; }
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view .welcome-feature:nth-child(6) { animation-delay: 1.1s; }
+    html:not(.anim-no-instructions-slide) body.welcome-open #welcome-view .welcome-start-wrap { animation-delay: 1.3s; }
+  }
+  @keyframes anim-slide-from-right {
+    from { opacity: 0; transform: translateX(70px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
 </style>
 </head>
 <body class="welcome-open">
@@ -19268,6 +19366,265 @@ I said to them: 'You have shown me much tonight; now tell me what I saw.' They s
     document.getElementById('match-new').addEventListener('click', startMatch);
     document.getElementById('match-again').addEventListener('click', startMatch);
   })();
+</script>
+<script>
+/* ==================== ANIMATIONS — carried over from the AL Hikmah App list ====================
+   One flag per animation. Set a flag to false to switch that animation off (CSS and JS together).
+   Full list of what went where: ANIMATIONS.md in this repo. */
+const MISHKAT_ANIMATIONS = {
+  toggleSquash: true,    // #1 Toggle squash
+  magnetic: true,        // #3 Magnetic button
+  pillGlide: true,       // #4 Tab pill glide
+  originMenu: true,      // #7 Origin-aware menu
+  velocityTilt: true,    // #9 Velocity tilt
+  darkWipe: true,        // #11 Dark-mode wipe
+  checkmarkDraw: true,   // #18 Checkmark draw
+  carouselDepth: true,   // #19 Carousel depth
+  foldAway: true,        // #20 Delete collapse (as a fold-away)
+  instructionsSlide: true, // #new Instructions slide in (new, your request)
+};
+(function () {
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const on = (name) => !reduce && MISHKAT_ANIMATIONS[name] === true;
+  const CLASS = {
+    toggleSquash: 'anim-toggle-squash',
+    magnetic: 'anim-magnetic',
+    pillGlide: 'anim-pill-glide',
+    originMenu: 'anim-origin-menu',
+    velocityTilt: 'anim-velocity-tilt',
+    darkWipe: 'anim-dark-wipe',
+    checkmarkDraw: 'anim-checkmark-draw',
+    carouselDepth: 'anim-carousel-depth',
+    foldAway: 'anim-fold-away',
+    instructionsSlide: 'anim-instructions-slide',
+  };
+  Object.keys(CLASS).forEach(k => { if (on(k)) root.classList.add(CLASS[k]); });
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // [ANIM 1] Toggle squash — replay the stretch on every switch change.
+  if (on('toggleSquash')) {
+    document.querySelectorAll('.switch input').forEach(input => {
+      const slider = input.nextElementSibling;
+      if (!slider) return;
+      input.addEventListener('change', () => {
+        slider.classList.remove('anim-sq');
+        void slider.offsetWidth;
+        slider.classList.add('anim-sq');
+      });
+      slider.addEventListener('animationend', () => slider.classList.remove('anim-sq'));
+    });
+  }
+
+  // [ANIM 3] Magnetic button — eases each button a few px toward the cursor, springs back on leave.
+  if (on('magnetic') && fine) {
+    const SEL = '#welcome-start, .nav-bar button, .header-actions button, .alfaaz-close';
+    const PULL = 0.22, MAX = 7;
+    document.querySelectorAll(SEL).forEach(btn => {
+      btn.classList.add('anim-magnet');
+      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+      const step = () => {
+        cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+        if (Math.abs(tx - cx) < 0.05 && Math.abs(ty - cy) < 0.05) { cx = tx; cy = ty; }
+        btn.style.translate = (cx || cy) ? cx.toFixed(2) + 'px ' + cy.toFixed(2) + 'px' : '';
+        raf = (cx === tx && cy === ty) ? 0 : requestAnimationFrame(step);
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+      btn.addEventListener('mousemove', e => {
+        if (btn.disabled) return;
+        const r = btn.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        tx = Math.max(-MAX, Math.min(MAX, dx * PULL));
+        ty = Math.max(-MAX, Math.min(MAX, dy * PULL));
+        kick();
+      });
+      btn.addEventListener('mouseleave', () => { tx = 0; ty = 0; kick(); });
+    });
+  }
+
+  // [ANIM 4] Tab pill glide — one pill under the active game tab; on change the leading edge moves first.
+  if (on('pillGlide')) {
+    const modes = document.querySelector('.game-modes');
+    const btns = modes ? Array.from(modes.querySelectorAll('.game-mode-btn')) : [];
+    if (modes && btns.length) {
+      btns.forEach(b => { b.innerHTML = '<span class="anim-gm-label">' + b.innerHTML + '</span>'; });
+      const pill = document.createElement('div');
+      pill.className = 'anim-gm-pill';
+      modes.prepend(pill);
+      let lastLeft = null;
+      const place = (animate) => {
+        const a = modes.querySelector('.game-mode-btn.active');
+        if (!a || !a.offsetWidth) return;
+        const left = a.offsetLeft, right = modes.clientWidth - (a.offsetLeft + a.offsetWidth);
+        if (animate && lastLeft !== null) {
+          const goingRight = left > lastLeft;
+          const fast = '0.36s cubic-bezier(.3,.8,.3,1)', slow = '0.62s cubic-bezier(.3,.8,.3,1)';
+          pill.style.transition = 'left ' + (goingRight ? slow : fast) + ', right ' + (goingRight ? fast : slow) +
+            ', top 0.5s ease, height 0.5s ease, background-color 0.5s ease';
+        } else {
+          pill.style.transition = 'none';
+        }
+        pill.style.left = left + 'px';
+        pill.style.right = right + 'px';
+        pill.style.top = a.offsetTop + 'px';
+        pill.style.height = a.offsetHeight + 'px';
+        lastLeft = left;
+      };
+      btns.forEach(b => b.addEventListener('click', () => requestAnimationFrame(() => place(true))));
+      new MutationObserver(() => place(false)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('resize', () => place(false));
+      place(false);
+    }
+  }
+
+  // [ANIM 7] Origin-aware menu — when a page opens, it grows out of the button that was just tapped.
+  if (on('originMenu')) {
+    let origin = null;
+    const remember = (el) => { const r = el.getBoundingClientRect(); origin = { el, x: r.left + r.width / 2, y: r.top + r.height / 2, t: Date.now() }; };
+    ['toc-btn', 'alfaaz-btn', 'welcome-btn', 'toc-secret-box'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => remember(b), true);
+    });
+    document.addEventListener('click', e => {
+      const card = e.target.closest && e.target.closest('.toc-missing-card');
+      if (card) remember(card);
+    }, true);
+    const grow = (el) => {
+      if (!el || !el.animate) return;
+      const r = el.getBoundingClientRect();
+      const fresh = origin && Date.now() - origin.t < 800;
+      if (fresh && origin.el.offsetParent !== null) {
+        const b = origin.el.getBoundingClientRect();
+        origin.x = b.left + b.width / 2; origin.y = b.top + b.height / 2;
+      }
+      const ox = fresh ? origin.x - r.left : r.width / 2;
+      const oy = fresh ? origin.y - r.top : 0;
+      origin = null;
+      el.classList.add('anim-origin-opening');
+      el.style.transformOrigin = ox + 'px ' + oy + 'px';
+      // Transform and opacity only: both run on the graphics chip, so even the very long glossary page opens smoothly.
+      const a = el.animate([
+        { opacity: 0, transform: 'scale(0.94)' },
+        { opacity: 1, transform: 'scale(1)' }
+      ], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      a.onfinish = a.oncancel = () => { el.classList.remove('anim-origin-opening'); el.style.transformOrigin = ''; };
+    };
+    const views = [
+      ['toc-open', '#toc-view .alfaaz-inner'],
+      ['alfaaz-open', '#alfaaz-view .alfaaz-inner'],
+      ['welcome-open', '#welcome-view .alfaaz-inner'],
+      ['missing-open', '#missing-view .alfaaz-inner']
+    ];
+    let prev = new Set(document.body.classList);
+    new MutationObserver(() => {
+      const now = new Set(document.body.classList);
+      views.forEach(([cls, sel]) => { if (now.has(cls) && !prev.has(cls)) grow(document.querySelector(sel)); });
+      prev = now;
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    const panel = document.getElementById('toc-secret-panel');
+    if (panel) {
+      let wasOpen = panel.classList.contains('open');
+      new MutationObserver(() => {
+        const isOpen = panel.classList.contains('open');
+        if (isOpen && !wasOpen) grow(panel);
+        wasOpen = isOpen;
+      }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  // [ANIM 9] Velocity tilt — while the scrubber is dragged, its knob leans by drag speed and springs back.
+  if (on('velocityTilt')) {
+    [['progress-track', 'progress-knob'], ['alfaaz-progress-track', 'alfaaz-progress-knob']].forEach(([tid, kid]) => {
+      const track = document.getElementById(tid), knob = document.getElementById(kid);
+      if (!track || !knob) return;
+      let down = false, lastX = 0, lastT = 0, angle = 0, target = 0, raf = 0;
+      const step = () => {
+        angle += (target - angle) * 0.14;
+        target *= 0.88;
+        if (Math.abs(angle) < 0.05 && Math.abs(target) < 0.05) { angle = 0; target = 0; }
+        knob.style.rotate = angle ? angle.toFixed(2) + 'deg' : '';
+        raf = (angle || target) ? requestAnimationFrame(step) : 0;
+      };
+      const move = (x) => {
+        const t = performance.now(), dt = Math.max(8, t - lastT);
+        const v = (x - lastX) / dt;            // px per ms
+        target = Math.max(-22, Math.min(22, v * 14));
+        lastX = x; lastT = t;
+        if (!raf) raf = requestAnimationFrame(step);
+      };
+      const start = (x) => { down = true; lastX = x; lastT = performance.now(); };
+      track.addEventListener('mousedown', e => start(e.clientX));
+      track.addEventListener('touchstart', e => { if (e.touches[0]) start(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('mousemove', e => { if (down) move(e.clientX); });
+      window.addEventListener('touchmove', e => { if (down && e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('mouseup', () => { down = false; });
+      window.addEventListener('touchend', () => { down = false; });
+    });
+  }
+
+  // [ANIM 11] Dark-mode wipe — runs the page's own theme toggle inside a View Transition and
+  // reveals the new theme as a circle growing from the button. The toggle's logic is unchanged.
+  if (on('darkWipe') && document.startViewTransition) {
+    const btn = document.getElementById('theme-toggle');
+    let passThrough = false;
+    // Listens on the document in the capture phase, so it always runs before the button's own handler.
+    if (btn) document.addEventListener('click', e => {
+      if (passThrough || !e.target.closest || !e.target.closest('#theme-toggle')) return;
+      e.stopImmediatePropagation();
+      const r = btn.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.classList.add('anim-theme-switching');
+      const vt = document.startViewTransition(() => { passThrough = true; btn.dispatchEvent(new MouseEvent('click', { bubbles: true })); passThrough = false; });
+      vt.ready.then(() => {
+        root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 1000, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+      }).catch(() => {});
+      vt.finished.finally(() => root.classList.remove('anim-theme-switching'));
+    }, true);
+  }
+
+  // [ANIM 18] Checkmark draw — adds a self-drawing tick to the correct Quiz answer and to the end-of-game boxes.
+  if (on('checkmarkDraw')) {
+    const svg = (big) => {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', '0 0 24 24');
+      s.setAttribute('aria-hidden', 'true');
+      s.setAttribute('class', 'anim-check' + (big ? ' anim-check-big' : ''));
+      s.innerHTML = '<circle cx="12" cy="12" r="10" transform="rotate(-90 12 12)"/><path d="M7.5 12.5l3 3 6-6.5"/>';
+      return s;
+    };
+    const opts = document.getElementById('quiz-options');
+    if (opts) new MutationObserver(recs => {
+      recs.forEach(r => {
+        const el = r.target;
+        if (r.type === 'attributes' && el.classList && el.classList.contains('correct') && !el.querySelector('.anim-check')) el.prepend(svg(false));
+      });
+    }).observe(opts, { attributes: true, attributeFilter: ['class'], subtree: true });
+    const finalBox = document.getElementById('quiz-final');
+    if (finalBox) {
+      const fo = new MutationObserver(() => {
+        if (finalBox.style.display !== 'none' && finalBox.innerHTML && !finalBox.querySelector('.anim-check')) { finalBox.prepend(svg(true)); fo.takeRecords(); }
+      });
+      fo.observe(finalBox, { childList: true, attributes: true, attributeFilter: ['style'] });
+    }
+    const done = document.getElementById('match-done');
+    if (done) {
+      let wasShown = false;
+      new MutationObserver(() => {
+        const shown = done.style.display !== 'none';
+        if (shown && !wasShown) {
+          const old = done.querySelector('.anim-check'); if (old) old.remove();
+          done.prepend(svg(true));
+        }
+        wasShown = shown;
+      }).observe(done, { attributes: true, attributeFilter: ['style'] });
+    }
+  }
+
+  // [ANIM new] Instructions slide in — the motion is pure CSS (see the style block); this only switches it off when the flag is false.
+  if (!on('instructionsSlide')) root.classList.add('anim-no-instructions-slide');
+})();
 </script>
 </body>
 </html>
